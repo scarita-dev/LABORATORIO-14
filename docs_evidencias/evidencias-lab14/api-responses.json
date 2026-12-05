@@ -1,0 +1,68 @@
+[
+  {
+    "file": "21-api-login-exitoso.png",
+    "status": 200,
+    "url": "http://127.0.0.1:8000/api/auth/login/",
+    "body": {
+      "token": "e2bf22...9408",
+      "user": {
+        "id": 2,
+        "username": "ana.torres",
+        "email": "ana.torres@cinemax.pe",
+        "first_name": "Ana",
+        "last_name": "Torres",
+        "name": "Ana Torres"
+      }
+    }
+  },
+  {
+    "file": "22-api-login-fallido.png",
+    "status": 401,
+    "url": "http://127.0.0.1:8000/api/auth/login/",
+    "body": {
+      "detail": "Invalid username or password."
+    }
+  },
+  {
+    "file": "23-api-pedidos-sin-token.png",
+    "status": 401,
+    "url": "http://127.0.0.1:8000/api/orders/",
+    "body": {
+      "detail": "Authentication credentials were not provided."
+    }
+  },
+  {
+    "file": "24-api-crear-pedido.png",
+    "status": 201,
+    "url": "http://127.0.0.1:8000/api/orders/",
+    "body": {
+      "id": 6,
+      "status": "pending",
+      "status_display": "Pending payment",
+      "created_at": "2026-12-05T22:15:01.000658Z",
+      "total": "99.90",
+      "item_count": 2,
+      "items": [
+        {
+          "id": 8,
+          "product": 3,
+          "product_name": "Portable Speaker",
+          "product_image": "http://127.0.0.1:8000/media/products/portable-speaker_bE7JKB9.jpg",
+          "quantity": 2,
+          "unit_price": "49.95",
+          "subtotal": "99.90"
+        }
+      ]
+    }
+  },
+  {
+    "file": "25-api-ultima-unidad-409.png",
+    "status": 409,
+    "url": "http://127.0.0.1:8000/api/orders/",
+    "body": {
+      "detail": "Only 0 unit(s) of \"Limited Edition Webcam\" left in stock.",
+      "product_id": "10",
+      "available": "0"
+    }
+  }
+]

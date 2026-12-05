@@ -1,0 +1,9 @@
+.legacy-labs__top {
+  padding-top: var(--space-3);
+}
+
+@media (max-width: 640px) {
+  .footer__inner {
+    padding-top: var(--space-4);
+  }
+}
