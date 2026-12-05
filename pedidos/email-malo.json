@@ -1,0 +1,6 @@
+{
+  "customer": { "name": "Ana Torres", "email": "ana-sin-arroba", "phone": "987654321", "address": "Av. Cayma 123, Arequipa" },
+  "lines": [{ "productId": 3, "qty": 2, "price": 5900 }],
+  "payment": { "method": "card" },
+  "total": 12800
+}
