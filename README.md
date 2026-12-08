@@ -1,118 +1,116 @@
-# Laboratorio 14 — Componentes, autenticación y pedidos en la tienda
+# Auditoría de la tienda — seguridad con pruebas y con un auditor
 
-Rama acumulativa: parte del proyecto base y añade ingreso con token, rutas
-protegidas, carrito compartido y pedidos. Mantiene el catálogo del Laboratorio 13, la vista
-`Exams API` del Laboratorio 12 y el proyecto de películas de la semana 11 (accesible en `/labs`).
+Repositorio del laboratorio **extra de la semana 15** de Desarrollo de Aplicaciones Empresariales (DAE).
+Un mini-backend de tienda (Django y Django REST Framework, con token JWT) con productos, pedidos y reseñas.
+Los equipos **escriben** las defensas contra pruebas, **revisan** el código que escribió una IA —con seis
+fallos de seguridad sembrados— y lo audita un comando que corre sin navegador. Una **compuerta** (`manage.py gate`)
+junta las pruebas y el auditor y decide, con un código de salida, si un cambio (tuyo o de un agente) se acepta.
 
-La tienda se sirve en `http://127.0.0.1:5173/`; la evidencia completa del laboratorio está en
-[`docs_evidencias/evidencias-lab14/INFORME-LAB14.docx`](docs_evidencias/evidencias-lab14/INFORME-LAB14.docx) (Word) y
-[`docs_evidencias/evidencias-lab14/INFORME-LAB14.md`](docs_evidencias/evidencias-lab14/INFORME-LAB14.md) (Markdown).
+Todo es ficticio y local: los datos, los usuarios y la «clave de pagos» no abren nada real, y no hay
+ningún ataque contra un sistema ajeno. La guía del laboratorio (con su rúbrica) está en el campus virtual;
+aquí está el código.
 
-## Arquitectura servidor / cliente
+## Puesta en marcha
 
-### Servidor (`Lab08_DRF-main/`)
-
-- `config/settings.py`: `corsheaders`, `rest_framework.authtoken`, `TokenAuthentication`, orígenes exactos, `MEDIA_URL` / `MEDIA_ROOT` y variables de entorno para secretos.
-- `config/urls.py`: `DefaultRouter` con `exams`, `questions`, `options`, `categories`, `products` y `orders`, además de `/api/auth/login/`, `/api/auth/me/`, `/api/auth/logout/` y el serve de media en desarrollo.
-- `quiz/`: API original del Laboratorio 8.
-- `catalog/`: app del Laboratorio 13.
-  - `models.py`: `Category` y `Product` (nombre, descripción, precio decimal, stock, imagen y FK protegida).
-  - `serializers.py`: `ProductSerializer` anida la categoría y acepta `category_id` e imagen por archivo o `image_url`.
-  - `views.py`: `CategoryViewSet` y `ProductViewSet` con filtro `?category=<id>`.
-  - `management/commands/seed_catalog.py`: genera 3 categorías, 9 productos y sus imágenes locales.
-- `accounts/`: app del Laboratorio 14.
-  - `serializers.py`: `UserSerializer` con `name` compuesto (`first_name + last_name`).
-  - `views.py`: `LoginView` (valida credenciales y entrega identidad + token), `MeView` y `LogoutView` (borra los tokens del usuario).
-- `orders/`: app del Laboratorio 14.
-  - `models.py`: `Order` (usuario, fecha, estado, total) y `OrderItem` (producto, cantidad, `unit_price` del momento de la compra).
-  - `serializers.py`: recibe solo `product_id` y `quantity`, calcula el total, descuenta stock con `UPDATE` condicional y responde `409` si no alcanza.
-  - `views.py`: `OrderViewSet` con `IsAuthenticated` y filtro `user=request.user`.
-  - `admin.py`: `OrderItemInline` muestra las líneas dentro del pedido.
-  - `tests.py`: 6 pruebas de ingreso, permisos, total/stock, última unidad y aislamiento por usuario.
-
-### Cliente (`cinemax-lab10-componentes-eventos-lab11-comunicacion-componentes/`)
-
-- `src/services/apiClient.js`: instancia única de Axios, cabecera `Authorization: Token <token>` y normalización de errores de red vs. API.
-- `src/services/sessionStorage.js`: guarda/limpia token y usuario en `localStorage`.
-- `src/services/authService.js`, `orderService.js`, `categoryService.js`, `productService.js`, `examService.js`: acceso a la API.
-- `src/components/AuthProvider/`: sesión global, validación con `/auth/me/` al arrancar.
-- `src/components/CartProvider/`: carrito compartido, persistido en `localStorage`, con agregar/cambiar/quitar y contador.
-- `src/components/RequireAuth/`: redirige a `/login` conservando la ruta de origen.
-- `src/components/StoreHeader/`, `StoreFooter/`, `StoreLayout/`: cabecera con identidad, contador y cierre de sesión.
-- `src/pages/StoreCatalogPage`, `ProductDetailPage`, `CartPage`, `LoginPage`, `MyOrdersPage`: pantallas de la tienda.
-- `src/pages/LegacyLabsPage/`: laboratorios anteriores en `/labs`.
-- Ningún componente importa Axios ni escribe URLs: todo pasa por los servicios.
-
-## Endpoints
-
-| Recurso | URL | Permiso / filtrado |
-| --- | --- | --- |
-| Ingreso | `POST http://127.0.0.1:8000/api/auth/login/` | Público. Devuelve `{ token, user }`. |
-| Identidad | `GET http://127.0.0.1:8000/api/auth/me/` | Requiere token. |
-| Salir | `POST http://127.0.0.1:8000/api/auth/logout/` | Requiere token. Borra los tokens del usuario. |
-| Pedidos | `GET/POST http://127.0.0.1:8000/api/orders/` | `IsAuthenticated`. El listado solo incluye los pedidos del usuario. |
-| Exámenes | `http://127.0.0.1:8000/api/exams/` | — |
-| Categorías | `http://127.0.0.1:8000/api/categories/` | `?search=` |
-| Productos | `http://127.0.0.1:8000/api/products/` | `?category=<id>`, `?search=` |
-| Imágenes | `http://127.0.0.1:8000/media/products/<archivo>` | — |
-
-`POST /api/orders/` recibe `{ "items": [{ "product_id": 1, "quantity": 2 }] }`. El precio y el
-total los calcula el servidor. Sin stock responde `409` con `detail`, `product_id` y `available`.
-
-## Levantar ambos proyectos
-
-```powershell
-cd Lab08_DRF-main
-python -m pip install -r requirements.txt
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # en Windows
+pip install -r requirements.txt
 python manage.py migrate
-python manage.py seed_catalog
-python manage.py createsuperuser   # si aún no existe
-python manage.py check
-python manage.py runserver 127.0.0.1:8000
+python manage.py seed_shop      # 3 usuarios, 6 productos (1 retirado), 2 reseñas y 1 pedido
 ```
 
-```powershell
-cd cinemax-lab10-componentes-eventos-lab11-comunicacion-componentes
-npm install
-npm run dev -- --host 127.0.0.1 --port 5173
+## Las tres fuentes de código
+
+Cualquier comando de `manage.py` acepta `--source` para elegir qué código se ejecuta:
+
+| `--source` | Qué es | Dónde está |
+|---|---|---|
+| `team` (por defecto) | **Tu** código: esqueletos con TODO que fallan | `shop/team/` |
+| `ai` | Lo que escribió una IA, con seis fallos sembrados | `shop/ai/` |
+| `solution` | La solución del docente | `teacher/solution/` (se borra antes de repartir) |
+
+```bash
+python manage.py test --source team      # al principio: casi todo en rojo
+python manage.py test --source ai        # 15 pruebas fallan: cada una apunta a un fallo
+python manage.py audit --source ai       # el auditor, sin navegador
+python manage.py gate --source team      # la compuerta: ¿se acepta? (código 0, 1 o 2)
 ```
 
-Pruebas del servidor:
+## El auditor
 
-```powershell
-cd Lab08_DRF-main
-python manage.py test orders -v 2
+```bash
+python manage.py audit --source team              # texto
+python manage.py audit --source ai --json         # JSON, para otra herramienta o para un agente
+python manage.py audit --source ai --only static  # solo la lectura de archivos
+python manage.py audit --source team --strict     # termina con error si hay hallazgos
 ```
 
-Base de la API en un solo sitio: `import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api'`.
+Hace dos cosas: una **revisión estática** (secretos escritos en el código, `|safe` y `mark_safe`, SQL armado con
+texto, `.env` fuera de `.gitignore`, vistas con `AllowAny` que aceptan escrituras, ajustes de HTTPS) y **sondas
+dinámicas** con usuarios inventados dentro de una transacción que se deshace (crear productos sin permiso, precio
+manipulado, pedido ajeno, comentario con `<script>`, búsqueda con comillas). Nunca abre `.env` ni imprime el valor de un
+secreto: dice dónde está.
 
-Orígenes CORS permitidos: `http://localhost:5173`, `http://127.0.0.1:5173`, `http://localhost:3000`, `http://127.0.0.1:3000` (sin comodines).
+## La compuerta: el agente propone, la compuerta decide
 
-## Datos de prueba
+Si trabajas con un agente de IA, primero lee **`AGENTS.md`**: qué puede tocar (un archivo por turno, solo `shop/team/` o
+`shop/ai/`), qué no (las pruebas, el auditor, la compuerta y cualquier `.env`) y las cinco preguntas con las que la persona
+revisa cada diff.
 
-- 3 categorías: Electronics, Home and Kitchen, Sports and Outdoors.
-- 10 productos con imagen local (los 9 de la semilla más `Limited Edition Webcam`, con stock 1 para la prueba de la última unidad).
-- Cuentas de demostración creadas en el administrador (no están codificadas en la aplicación):
+La compuerta corre las pruebas y el auditor completo contra la fuente elegida y da un veredicto con código de salida,
+para que un agente o un script sepa si su cambio se acepta:
 
-| Usuario | Contraseña | Uso |
-| --- | --- | --- |
-| `ana.torres` | `Lab14Demo!2026` | Cliente principal de las evidencias. |
-| `carlos.ruiz` | `Lab14Demo!2026` | Segundo cliente para la prueba de aislamiento. |
-| `admin` | `AdminLab14!2026` | Administrador (`/admin`). |
+```bash
+python manage.py gate --source team           # juzga tu código
+python manage.py gate --source ai             # juzga el código de la IA
+python manage.py gate --source team --json    # lo mismo en JSON: verdict, tests.failing, findings
+```
 
-## Rutas del cliente
+| Código | Veredicto | Cuándo |
+|---|---|---|
+| 0 | `aceptar` | Las 47 pruebas pasan y el auditor no deja ningún hallazgo |
+| 1 | `rechazar` | Alguna prueba falla, el auditor deja un hallazgo (también los MEDIO «sin implementar») o la suite no llega a correr |
+| 2 | `no_disponible` | No se puede juzgar: la fuente no existe en esta copia o la base no está migrada |
 
-| Ruta | Pantalla | Acceso |
-| --- | --- | --- |
-| `/` | Catálogo | Público |
-| `/products/:id` | Detalle del producto | Público |
-| `/cart` | Carrito y total provisional | Público |
-| `/login` | Ingreso | Público |
-| `/orders` | Mis pedidos | Requiere sesión |
-| `/labs` | Laboratorios anteriores | Público |
+La regla está en `shop/gate.py`, en pocas líneas que se pueden leer. **Terminado = compuerta en 0.** Pero la compuerta
+solo sabe lo que las pruebas y las sondas preguntan: las cinco preguntas de `AGENTS.md` las responde una persona.
 
-## Evidencias del Laboratorio 14
+## Parte 1 — Escribir las defensas (`shop/team/`)
 
-- Informe completo en español: [`docs_evidencias/evidencias-lab14/INFORME-LAB14.docx`](docs_evidencias/evidencias-lab14/INFORME-LAB14.docx) (Word) o [`docs_evidencias/evidencias-lab14/INFORME-LAB14.md`](docs_evidencias/evidencias-lab14/INFORME-LAB14.md) (Markdown)
-- 31 capturas numeradas: catálogo, detalle, carrito, ingreso, pedidos, última unidad, administrador, API, pruebas y estructura del proyecto.
-- Respuestas reales: `docs_evidencias/evidencias-lab14/api-responses.json` y `docs_evidencias/evidencias-lab14/pruebas-backend.txt`.
+Cinco tareas, cada una con su TODO en el archivo y sus pruebas:
+
+| Tarea | Archivo | Pruebas |
+|---|---|---|
+| 1. Permiso del catálogo y búsqueda con el ORM | `catalog.py` | `test_catalog` |
+| 2. El servidor calcula el precio | `orders.py` (`post`) | `test_orders` |
+| 3. El pedido solo lo ve su dueño | `orders.py` (`get`) | `test_orders` |
+| 4. Reseñas escapadas | `reviews.py` | `test_reviews` |
+| 5. Secretos y ajustes de producción | `keys.py`, `hardening.py` | `test_secrets_and_https` |
+
+## Parte 2 — Auditar a la IA (`shop/ai/`)
+
+`python manage.py test --source ai` y `python manage.py audit --source ai`: clasifica cada hallazgo (permiso, inyección,
+precio, IDOR, XSS, secreto), arréglalo en `shop/ai/` y vuelve a correr `python manage.py gate --source ai` después de
+cada arreglo, hasta el código 0.
+
+## Todas las pruebas
+
+`shop/tests/test_token.py` (el JWT ya resuelto) y la parte «el auditor funciona» de `test_audit.py` pasan siempre,
+en las tres fuentes: son la infraestructura.
+
+## Estructura
+
+| Ruta | Para qué |
+|---|---|
+| `shop/team/`, `shop/ai/` | El código que se escribe y el que se revisa |
+| `shop/views.py`, `shop/serializers.py`, `shop/models.py`, `shop/impl.py` | Lo compartido (no se toca) |
+| `shop/auditoria.py`, `shop/management/commands/audit.py` | El auditor (no se toca) |
+| `shop/gate.py`, `shop/management/commands/gate.py` | La compuerta: la regla y el comando (no se tocan) |
+| `shop/tests/` | Las pruebas (no se tocan) |
+| `AGENTS.md` | El contrato de tu agente de IA: no toca secretos ni debilita controles; terminado = compuerta en 0 |
+| `.env.example` | Plantilla con marcadores; `.env` real no se sube |
+
+## Convenciones del curso
+
+Nombres de código en inglés; comentarios, mensajes y entregables en español. PEP 8.
