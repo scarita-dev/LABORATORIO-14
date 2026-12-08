@@ -1,0 +1,47 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Found 6 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: accounts, corsheaders, django_filters, messages, rest_framework, staticfiles
+  Apply all migrations: admin, auth, authtoken, catalog, contenttypes, orders, quiz, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying authtoken.0001_initial... OK
+  Applying authtoken.0002_auto_20160226_1747... OK
+  Applying authtoken.0003_tokenproxy... OK
+  Applying authtoken.0004_alter_tokenproxy_options... OK
+  Applying catalog.0001_initial... OK
+  Applying orders.0001_initial... OK
+  Applying quiz.0001_initial... OK
+  Applying sessions.0001_initial...test_create_order_calculates_total_and_decrements_stock (orders.tests.AuthAndOrdersApiTests.test_create_order_calculates_total_and_decrements_stock) ... ok
+test_login_returns_identity_and_token (orders.tests.AuthAndOrdersApiTests.test_login_returns_identity_and_token) ... ok
+test_login_with_wrong_password_returns_401 (orders.tests.AuthAndOrdersApiTests.test_login_with_wrong_password_returns_401) ... ok
+test_orders_only_list_the_authenticated_user (orders.tests.AuthAndOrdersApiTests.test_orders_only_list_the_authenticated_user) ... ok
+test_orders_require_authentication (orders.tests.AuthAndOrdersApiTests.test_orders_require_authentication) ... ok
+test_second_order_for_last_unit_returns_409 (orders.tests.AuthAndOrdersApiTests.test_second_order_for_last_unit_returns_409) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 12.555s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+ OK
+System check identified no issues (0 silenced).
