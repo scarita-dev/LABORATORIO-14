@@ -1,0 +1,52 @@
+﻿PS C:\Users\user\Downloads\LABORATORIO-14-feature-lab14-ecommerce> git branch --show-current
+feature/lab15-seguridad
+
+PS C:\Users\user\Downloads\LABORATORIO-14-feature-lab14-ecommerce> git status --short --untracked-files=all
+?? Lab08_DRF-main/.env.example
+?? Lab08_DRF-main/accounts/__init__.py
+?? Lab08_DRF-main/accounts/apps.py
+?? Lab08_DRF-main/accounts/serializers.py
+?? Lab08_DRF-main/accounts/urls.py
+?? Lab08_DRF-main/accounts/views.py
+?? Lab08_DRF-main/catalog/serializers.py
+?? Lab08_DRF-main/catalog/tests.py
+?? Lab08_DRF-main/catalog/views.py
+?? Lab08_DRF-main/config/__init__.py
+?? Lab08_DRF-main/config/asgi.py
+?? Lab08_DRF-main/config/permissions.py
+?? Lab08_DRF-main/config/settings.py
+?? Lab08_DRF-main/config/urls.py
+?? Lab08_DRF-main/config/wsgi.py
+?? Lab08_DRF-main/orders/__init__.py
+?? Lab08_DRF-main/orders/admin.py
+?? Lab08_DRF-main/orders/apps.py
+?? Lab08_DRF-main/orders/migrations/0001_initial.py
+?? Lab08_DRF-main/orders/migrations/__init__.py
+?? Lab08_DRF-main/orders/models.py
+?? Lab08_DRF-main/orders/serializers.py
+?? Lab08_DRF-main/orders/tests.py
+?? Lab08_DRF-main/orders/views.py
+?? Lab08_DRF-main/requirements.txt
+?? README.md
+?? cinemax-lab10-componentes-eventos-lab11-comunicacion-componentes/.env.example
+?? cinemax-lab10-componentes-eventos-lab11-comunicacion-componentes/README.md
+?? cinemax-lab10-componentes-eventos-lab11-comunicacion-componentes/src/services/apiClient.js
+?? cinemax-lab10-componentes-eventos-lab11-comunicacion-componentes/src/services/authService.js
+?? cinemax-lab10-componentes-eventos-lab11-comunicacion-componentes/src/services/categoryService.js
+?? cinemax-lab10-componentes-eventos-lab11-comunicacion-componentes/src/services/examService.js
+?? cinemax-lab10-componentes-eventos-lab11-comunicacion-componentes/src/services/orderService.js
+?? cinemax-lab10-componentes-eventos-lab11-comunicacion-componentes/src/services/productService.js
+?? cinemax-lab10-componentes-eventos-lab11-comunicacion-componentes/src/services/sessionStorage.js
+?? docs_evidencias/evidencias-lab14/README.md
+?? docs_evidencias/evidencias-lab15/33-redirect-login-refresh-expirado.png
+?? docs_evidencias/evidencias-lab15/INFORME-LAB15.md
+?? docs_evidencias/evidencias-lab15/README.md
+?? docs_evidencias/evidencias-lab15/_git-output.txt
+?? docs_evidencias/evidencias-lab15/_tree.txt
+?? docs_evidencias/evidencias-lab15/api-responses.json
+?? docs_evidencias/evidencias-lab15/probar_seguridad_api.py
+?? docs_evidencias/evidencias-lab15/pruebas-backend.txt
+
+PS C:\Users\user\Downloads\LABORATORIO-14-feature-lab14-ecommerce> git check-ignore -v Lab08_DRF-main/.env cinemax-lab10-componentes-eventos-lab11-comunicacion-componentes/.env
+Lab08_DRF-main/.gitignore:7:.env	Lab08_DRF-main/.env
+cinemax-lab10-componentes-eventos-lab11-comunicacion-componentes/.gitignore:16:.env	cinemax-lab10-componentes-eventos-lab11-comunicacion-componentes/.env

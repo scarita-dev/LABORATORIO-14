@@ -1,0 +1,467 @@
+{
+  "laboratory": "Laboratorio 15 - Seguridad en una aplicacion de comercio electronico",
+  "generated_at": "2026-12-08T01:46:47.563771+00:00",
+  "base_url": "http://127.0.0.1:8015/api",
+  "credentials_used": {
+    "customer": "lab15_customer",
+    "second_customer": "lab15_second_customer",
+    "staff": "lab15_staff",
+    "password": "***redacted***"
+  },
+  "note": "Access tokens, refresh tokens and passwords are redacted. A 401/403 is the expected secure answer in negative cases.",
+  "summary": {
+    "total": 18,
+    "passed": 18,
+    "failed": 0
+  },
+  "results": [
+    {
+      "case": "01_obtain_token_customer",
+      "description": "Customer obtains an access/refresh JWT pair.",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8015/api/auth/login/",
+        "body": {
+          "username": "lab15_customer",
+          "password": "***redacted***"
+        }
+      },
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "observations": [
+        "Response includes access and refresh tokens."
+      ],
+      "response": {
+        "refresh": "***redacted***",
+        "access": "***redacted***",
+        "user": {
+          "id": 1,
+          "username": "lab15_customer",
+          "email": "",
+          "first_name": "",
+          "last_name": "",
+          "name": "lab15_customer",
+          "is_staff": false
+        }
+      }
+    },
+    {
+      "case": "02_obtain_token_staff",
+      "description": "Staff user obtains an access/refresh JWT pair.",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8015/api/auth/token/",
+        "body": {
+          "username": "lab15_staff",
+          "password": "***redacted***"
+        }
+      },
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "observations": [
+        "The staff identity is returned with is_staff=true."
+      ],
+      "response": {
+        "refresh": "***redacted***",
+        "access": "***redacted***",
+        "user": {
+          "id": 3,
+          "username": "lab15_staff",
+          "email": "",
+          "first_name": "",
+          "last_name": "",
+          "name": "lab15_staff",
+          "is_staff": true
+        }
+      }
+    },
+    {
+      "case": "03_login_wrong_password",
+      "description": "Wrong password is rejected.",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8015/api/auth/login/",
+        "body": {
+          "username": "lab15_customer",
+          "password": "***redacted***"
+        }
+      },
+      "expected_status": 401,
+      "status": 401,
+      "passed": true,
+      "observations": [],
+      "response": {
+        "detail": "No active account found with the given credentials"
+      }
+    },
+    {
+      "case": "04_orders_without_token",
+      "description": "Order list requires authentication.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8015/api/orders/",
+        "body": null
+      },
+      "expected_status": 401,
+      "status": 401,
+      "passed": true,
+      "observations": [],
+      "response": {
+        "detail": "Authentication credentials were not provided."
+      }
+    },
+    {
+      "case": "05_orders_with_customer_token",
+      "description": "Order list is available to an authenticated customer.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8015/api/orders/",
+        "body": null
+      },
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "observations": [],
+      "response": {
+        "count": 0,
+        "next": null,
+        "previous": null,
+        "results": []
+      }
+    },
+    {
+      "case": "06_products_public_read",
+      "description": "Anyone can read the catalog without a token.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8015/api/products/",
+        "body": null
+      },
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "observations": [],
+      "response": [
+        {
+          "id": 5,
+          "name": "Lab 15 Security Product",
+          "description": "Fixed price product used to detect total tampering.",
+          "price": "25.50",
+          "stock": 50,
+          "image": null,
+          "category": {
+            "id": 1,
+            "name": "Lab 15 Security",
+            "description": "Resources for the Lab 15 API audit.",
+            "created_at": "2026-12-07T21:28:18.305440Z"
+          },
+          "created_at": "2026-12-08T01:46:44.014994Z"
+        }
+      ]
+    },
+    {
+      "case": "07_product_create_customer_forbidden",
+      "description": "A customer token cannot create a product.",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8015/api/products/",
+        "body": {
+          "name": "Forbidden customer product",
+          "description": "Must not be created.",
+          "price": "1.00",
+          "stock": 1,
+          "category_id": 1
+        }
+      },
+      "expected_status": 403,
+      "status": 403,
+      "passed": true,
+      "observations": [],
+      "response": {
+        "detail": "Only staff users can modify this resource."
+      }
+    },
+    {
+      "case": "08_product_create_staff",
+      "description": "A staff token can create a product.",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8015/api/products/",
+        "body": {
+          "name": "Lab 15 Security Created Product",
+          "description": "Temporary product created by the staff test.",
+          "price": "15.00",
+          "stock": 2,
+          "category_id": 1
+        }
+      },
+      "expected_status": 201,
+      "status": 201,
+      "passed": true,
+      "observations": [],
+      "response": {
+        "id": 6,
+        "name": "Lab 15 Security Created Product",
+        "description": "Temporary product created by the staff test.",
+        "price": "15.00",
+        "stock": 2,
+        "image": null,
+        "category": {
+          "id": 1,
+          "name": "Lab 15 Security",
+          "description": "Resources for the Lab 15 API audit.",
+          "created_at": "2026-12-07T21:28:18.305440Z"
+        },
+        "created_at": "2026-12-08T01:46:47.401192Z"
+      }
+    },
+    {
+      "case": "09_product_update_customer_forbidden",
+      "description": "A customer token cannot update the staff-created product.",
+      "request": {
+        "method": "PATCH",
+        "url": "http://127.0.0.1:8015/api/products/6/",
+        "body": {
+          "price": "0.01"
+        }
+      },
+      "expected_status": 403,
+      "status": 403,
+      "passed": true,
+      "observations": [],
+      "response": {
+        "detail": "Only staff users can modify this resource."
+      }
+    },
+    {
+      "case": "10_product_delete_customer_forbidden",
+      "description": "A customer token cannot delete a product.",
+      "request": {
+        "method": "DELETE",
+        "url": "http://127.0.0.1:8015/api/products/6/",
+        "body": null
+      },
+      "expected_status": 403,
+      "status": 403,
+      "passed": true,
+      "observations": [],
+      "response": {
+        "detail": "Only staff users can modify this resource."
+      }
+    },
+    {
+      "case": "11_product_delete_staff",
+      "description": "A staff token can delete the temporary product.",
+      "request": {
+        "method": "DELETE",
+        "url": "http://127.0.0.1:8015/api/products/6/",
+        "body": null
+      },
+      "expected_status": 204,
+      "status": 204,
+      "passed": true,
+      "observations": [],
+      "response": null
+    },
+    {
+      "case": "12_order_total_tampering_ignored",
+      "description": "The server ignores a manipulated total and recalculates it.",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8015/api/orders/",
+        "body": {
+          "items": [
+            {
+              "product_id": 5,
+              "quantity": 2
+            }
+          ],
+          "total": "0.01",
+          "subtotal": "0.01",
+          "unit_price": "0.01",
+          "price": "0.01",
+          "status": "paid"
+        }
+      },
+      "expected_status": 201,
+      "status": 201,
+      "passed": true,
+      "observations": [
+        "Server total=51.00 (expected 51.00); status=pending."
+      ],
+      "response": {
+        "id": 5,
+        "status": "pending",
+        "status_display": "Pending payment",
+        "created_at": "2026-12-08T01:46:47.466679Z",
+        "total": "51.00",
+        "item_count": 2,
+        "items": [
+          {
+            "id": 5,
+            "product": 5,
+            "product_name": "Lab 15 Security Product",
+            "product_image": null,
+            "quantity": 2,
+            "unit_price": "25.50",
+            "subtotal": "51.00"
+          }
+        ]
+      }
+    },
+    {
+      "case": "13_second_customer_creates_order",
+      "description": "The second customer creates an order used for the IDOR test.",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8015/api/orders/",
+        "body": {
+          "items": [
+            {
+              "product_id": 5,
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      "expected_status": 201,
+      "status": 201,
+      "passed": true,
+      "observations": [],
+      "response": {
+        "id": 6,
+        "status": "pending",
+        "status_display": "Pending payment",
+        "created_at": "2026-12-08T01:46:47.491271Z",
+        "total": "25.50",
+        "item_count": 1,
+        "items": [
+          {
+            "id": 6,
+            "product": 5,
+            "product_name": "Lab 15 Security Product",
+            "product_image": null,
+            "quantity": 1,
+            "unit_price": "25.50",
+            "subtotal": "25.50"
+          }
+        ]
+      }
+    },
+    {
+      "case": "14_idor_read_foreign_order",
+      "description": "Reading another customer order returns 404, not the object.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8015/api/orders/6/",
+        "body": null
+      },
+      "expected_status": 404,
+      "status": 404,
+      "passed": true,
+      "observations": [],
+      "response": {
+        "detail": "No Order matches the given query."
+      }
+    },
+    {
+      "case": "15_customer_order_list_isolation",
+      "description": "The customer list only contains their own orders.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8015/api/orders/",
+        "body": null
+      },
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "observations": [
+        "Listed 1 own order(s); the second customer order is not present."
+      ],
+      "response": {
+        "count": 1,
+        "next": null,
+        "previous": null,
+        "results": [
+          {
+            "id": 5,
+            "status": "pending",
+            "status_display": "Pending payment",
+            "created_at": "2026-12-08T01:46:47.466679Z",
+            "total": "51.00",
+            "item_count": 2,
+            "items": [
+              {
+                "id": 5,
+                "product": 5,
+                "product_name": "Lab 15 Security Product",
+                "product_image": null,
+                "quantity": 2,
+                "unit_price": "25.50",
+                "subtotal": "51.00"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": "16_refresh_access_token",
+      "description": "A valid refresh token returns a new access token.",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8015/api/auth/token/refresh/",
+        "body": {
+          "refresh": "***redacted***"
+        }
+      },
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "observations": [
+        "A new access token was issued."
+      ],
+      "response": {
+        "access": "***redacted***",
+        "refresh": "***redacted***"
+      }
+    },
+    {
+      "case": "17_logout_blacklists_refresh",
+      "description": "Logout revokes the refresh token.",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8015/api/auth/logout/",
+        "body": {
+          "refresh": "***redacted***"
+        }
+      },
+      "expected_status": 204,
+      "status": 204,
+      "passed": true,
+      "observations": [],
+      "response": null
+    },
+    {
+      "case": "18_blacklisted_refresh_is_rejected",
+      "description": "The revoked refresh token can no longer be used.",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8015/api/auth/token/refresh/",
+        "body": {
+          "refresh": "***redacted***"
+        }
+      },
+      "expected_status": 401,
+      "status": 401,
+      "passed": true,
+      "observations": [],
+      "response": {
+        "detail": "Token is blacklisted",
+        "code": "token_not_valid"
+      }
+    }
+  ]
+}

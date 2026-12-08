@@ -1,0 +1,97 @@
+﻿python : Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+En línea: 1 Carácter: 1
++ python manage.py test -v 2 2>&1 | Out-File -FilePath ..\docs_evidenci ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Creating test d...che=shared')...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Found 24 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: accounts, corsheaders, django_filters, messages, rest_framework, staticfiles
+  Apply all migrations: admin, auth, catalog, contenttypes, orders, quiz, sessions, token_blacklist
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying catalog.0001_initial... OK
+  Applying orders.0001_initial... OK
+  Applying quiz.0001_initial... OK
+  Applying sessions.0001_initial... OK
+  Applying token_blacklist.0001_initial... OK
+  Applying token_blacklist.0002_outstandingtoken_jti_hex... OK
+  Applying token_blacklist.0003_auto_20171017_2007... OK
+  Applying token_blacklist.0004_auto_20171017_2013... OK
+  Applying token_blacklist.0005_remove_outstandingtoken_jti... OK
+  Applying token_blacklist.0006_auto_20171017_2113... OK
+  Applying token_blacklist.0007_auto_20171017_2214... OK
+  Applying token_blacklist.0008_migrate_to_bigautofield... OK
+  Applying token_blacklist.0010_fix_migrate_to_bigautofield... OK
+  Applying token_blacklist.0011_linearizes_history... OK
+  Applying token_blacklist.0012_alter_outstandingtoken_user... OK
+test_anonymous_can_list_categories (catalog.tests.CatalogPermissionTests.test_anonymous_can_list_categories) ... ok
+test_anonymous_can_list_products (catalog.tests.CatalogPermissionTests.test_anonymous_can_list_products) ... ok
+test_anonymous_can_read_a_product (catalog.tests.CatalogPermissionTests.test_anonymous_can_read_a_product) ... ok
+test_create_product_without_token_returns_401 
+(catalog.tests.CatalogPermissionTests.test_create_product_without_token_returns_401) ... ok
+test_customer_token_cannot_change_categories 
+(catalog.tests.CatalogPermissionTests.test_customer_token_cannot_change_categories) ... ok
+test_customer_token_cannot_create_product 
+(catalog.tests.CatalogPermissionTests.test_customer_token_cannot_create_product) ... ok
+test_customer_token_cannot_update_or_delete_product 
+(catalog.tests.CatalogPermissionTests.test_customer_token_cannot_update_or_delete_product) ... ok
+test_staff_token_can_create_product (catalog.tests.CatalogPermissionTests.test_staff_token_can_create_product) ... ok
+test_staff_token_can_update_and_delete_product 
+(catalog.tests.CatalogPermissionTests.test_staff_token_can_update_and_delete_product) ... ok
+test_anonymous_can_read_exams (catalog.tests.LegacyQuizPermissionTests.test_anonymous_can_read_exams) ... ok
+test_anonymous_cannot_create_exams (catalog.tests.LegacyQuizPermissionTests.test_anonymous_cannot_create_exams) ... ok
+test_client_supplied_total_is_ignored (orders.tests.JWTAuthAndOrdersApiTests.test_client_supplied_total_is_ignored) 
+... ok
+test_create_order_calculates_total_and_decrements_stock 
+(orders.tests.JWTAuthAndOrdersApiTests.test_create_order_calculates_total_and_decrements_stock) ... ok
+test_login_returns_jwt_pair_and_identity 
+(orders.tests.JWTAuthAndOrdersApiTests.test_login_returns_jwt_pair_and_identity) ... ok
+test_login_with_wrong_password_returns_401 
+(orders.tests.JWTAuthAndOrdersApiTests.test_login_with_wrong_password_returns_401) ... ok
+test_logout_blacklists_the_refresh_token 
+(orders.tests.JWTAuthAndOrdersApiTests.test_logout_blacklists_the_refresh_token) ... ok
+test_orders_only_list_the_authenticated_user 
+(orders.tests.JWTAuthAndOrdersApiTests.test_orders_only_list_the_authenticated_user) ... ok
+test_orders_reject_an_invalid_token (orders.tests.JWTAuthAndOrdersApiTests.test_orders_reject_an_invalid_token) ... ok
+test_orders_require_authentication (orders.tests.JWTAuthAndOrdersApiTests.test_orders_require_authentication) ... ok
+test_refresh_token_cannot_be_used_as_access_token 
+(orders.tests.JWTAuthAndOrdersApiTests.test_refresh_token_cannot_be_used_as_access_token) ... ok
+test_retrieving_another_users_order_returns_404 
+(orders.tests.JWTAuthAndOrdersApiTests.test_retrieving_another_users_order_returns_404) ... ok
+test_retrieving_own_order_returns_200 (orders.tests.JWTAuthAndOrdersApiTests.test_retrieving_own_order_returns_200) 
+... ok
+test_second_order_for_last_unit_returns_409 
+(orders.tests.JWTAuthAndOrdersApiTests.test_second_order_for_last_unit_returns_409) ... ok
+test_token_refresh_returns_a_new_access_token 
+(orders.tests.JWTAuthAndOrdersApiTests.test_token_refresh_returns_a_new_access_token) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 26.903s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+
+  Applying token_blacklist.0013_alter_blacklistedtoken_options_and_more... OK
+System check identified no issues (0 silenced).
