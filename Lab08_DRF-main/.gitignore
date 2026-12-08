@@ -1,0 +1,19 @@
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Local environment variables (never committed)
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+*.py[c]
+
+# Local database
+db.sqlite3
+
+# VS Code configuration
+.vscode/
